@@ -36,5 +36,19 @@
     ],
     "deny": [
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git commit*)",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"Rappel gate /code-review : ce commit touche-t-il du comportement ou une surface sensible (logique métier, schéma de données, appel externe, auth/sécurité) ? Si oui, /code-review doit être lancé manuellement avant de continuer. Dispense possible pour typo/doc/formatage/renommage sans impact comportemental.\"}}'"
+          }
+        ]
+      }
+    ]
   }
 }
