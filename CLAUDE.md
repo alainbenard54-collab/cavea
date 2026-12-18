@@ -60,8 +60,6 @@ entre accents graves, sa justification (obligatoire) et la date d'accord.
 
 - **Langue** : français pour tout ce qui s'adresse à un humain (documentation, commits,
   UI), anglais pour les identifiants de code (variables, fonctions, noms de fichiers).
-  Les sections anciennes de ce fichier encore en anglais sont un écart ouvert (traduction
-  à faire, relevée dans `livrables/delta-par-projet.md` du référentiel).
 - **Commits** : l'utilisateur est toujours l'auteur principal. Claude n'apparaît qu'en
   `Co-Authored-By: Claude <noreply@anthropic.com>`. Ne jamais modifier `user.name` /
   `user.email` git, ne jamais utiliser `--author`. Claude peut committer en autonomie
@@ -232,36 +230,36 @@ qu'il publie vivent dans ce dépôt.
 
 ---
 
-## Tech stack
+## Pile technique
 
-| Layer | Choice | Notes |
+| Couche | Choix | Notes |
 |---|---|---|
-| Framework | Flutter 3 (Dart) | Single codebase for desktop + mobile |
-| Database | drift (SQLite) | Type-safe ORM, declarative migrations, reactive streams |
-| State management | Riverpod | Integrates naturally with drift streams |
-| Navigation | go_router | Declarative, handles desktop and mobile routes |
-| UI | Material 3 | NavigationRail (desktop) / BottomNavigationBar (mobile), threshold 600px. Stock table shown when content area ≥ 640px (measured via LayoutBuilder, excludes NavigationRail width). |
+| Framework | Flutter 3 (Dart) | Un seul code pour desktop + mobile |
+| Base de données | drift (SQLite) | ORM typé, migrations déclaratives, streams réactifs |
+| Gestion d'état | Riverpod | S'intègre naturellement aux streams drift |
+| Navigation | go_router | Déclaratif, gère les routes desktop et mobile |
+| UI | Material 3 | NavigationRail sur desktop (Windows et Linux, fenêtre ≥ 600px) / barre du bas sur Android, toujours (voir « Android — barre de navigation »). Tableau du stock affiché quand la zone de contenu ≥ 640px (mesurée via LayoutBuilder, hors largeur de la NavigationRail). |
 
-Do not introduce alternative state management (Provider, BLoC, GetX) or navigation solutions without an explicit decision.
+Ne pas introduire d'autre solution de gestion d'état (Provider, BLoC, GetX) ou de navigation sans décision explicite.
 
 ---
 
-## Deployment modes — critical for storage decisions
+## Modes de déploiement — déterminants pour les décisions de stockage
 
 ### Mode 1 — Desktop local (Windows + Linux)
-- `dart:io` direct access to `cave.db` on the local filesystem
-- No StorageAdapter, no sync, no lock — single copy, always open directly
-- No cloud dependency, no credentials required
-- Linux: requires `flutter create --platforms=linux .` scaffold + `libsecret-1-dev` in `linux/CMakeLists.txt`
+- Accès direct `dart:io` à `cave.db` sur le système de fichiers local
+- Pas de StorageAdapter, pas de sync, pas de verrou — copie unique, toujours ouverte directement
+- Aucune dépendance cloud, aucun identifiant requis
+- Linux : nécessite le scaffold `flutter create --platforms=linux .` + `libsecret-1-dev` dans `linux/CMakeLists.txt`
 
-### Mode 2 — Shared (any device combination)
-- **Any combination** of devices sharing the same `cave.db` via cloud API: Windows+Windows, Android+Android, Windows+Android, Linux+Windows, etc.
-- Sync is semi-automatic: download + lock auto au démarrage, upload + unlock auto à la fermeture. Sync manuelle disponible en cours de session via bouton.
-- `StorageAdapter` interface abstracts the cloud backend (Google Drive MVP, Dropbox V1)
-- Requires OAuth credentials setup on every participating device (GCP project + per-platform credentials)
-- The defining characteristic is **sharing across devices**, not the specific device types
+### Mode 2 — Partagé (toute combinaison d'appareils)
+- **Toute combinaison** d'appareils partageant le même `cave.db` via une API cloud : Windows+Windows, Android+Android, Windows+Android, Linux+Windows, etc.
+- Sync semi-automatique : download + lock auto au démarrage, upload + unlock auto à la fermeture. Sync manuelle disponible en cours de session via un bouton.
+- L'interface `StorageAdapter` abstrait le backend cloud (Google Drive MVP, Dropbox V1)
+- Nécessite la configuration des identifiants OAuth sur chaque appareil participant (projet GCP + identifiants par plateforme)
+- Ce qui définit ce mode est **le partage entre appareils**, pas le type d'appareil
 
-### Mode 3 — Android local (same as Mode 1 but on Android) — ✅ implémenté v1.2
+### Mode 3 — Android local (identique au Mode 1, sur Android) — ✅ implémenté v1.2
 - `path_provider` (`getApplicationDocumentsDirectory()`) pour localiser `cave.db` — chemin géré en interne, invisible pour l'utilisateur
 - Pas de StorageAdapter, pas de sync, pas de verrou — miroir exact du Mode 1 sur Android
 - Aucun compte cloud requis
@@ -270,43 +268,43 @@ Do not introduce alternative state management (Provider, BLoC, GetX) or navigati
 
 ---
 
-## Storage rules — enforce strictly
+## Règles de stockage — à appliquer strictement
 
-- Mode 2 **must** access shared storage via cloud API only — never via `dart:io` on a locally synced folder. This would break Android.
-- Mode 1 and Mode 3 use direct local storage only — never involve StorageAdapter or SyncService.
-- `StorageAdapter` is the contract between `SyncService` and the cloud backend. Do not bypass this abstraction.
-- `DriveStorageAdapter` and `DropboxStorageAdapter` are the concrete implementations — they encapsulate OAuth and API calls. `SyncService` must not know which backend is used.
+- Le Mode 2 **doit** accéder au stockage partagé uniquement via l'API cloud — jamais via `dart:io` sur un dossier synchronisé localement. Cela casserait Android.
+- Les Modes 1 et 3 utilisent uniquement le stockage local direct — jamais de StorageAdapter ni de SyncService.
+- `StorageAdapter` est le contrat entre `SyncService` et le backend cloud. Ne pas contourner cette abstraction.
+- `DriveStorageAdapter` et `DropboxStorageAdapter` sont les implémentations concrètes — elles encapsulent OAuth et les appels d'API. `SyncService` ne doit pas savoir quel backend est utilisé.
 
 ---
 
-## Data model
+## Modèle de données
 
-Single table `bouteilles`. One row = one physical bottle.
+Table unique `bouteilles`. Une ligne = une bouteille physique.
 
-Key fields: `id` (UUID), `domaine`, `appellation`, `millesime`, `couleur`, `cru`, `contenance`, `emplacement`, `date_entree`, `date_sortie`, `prix_achat`, `garde_min`, `garde_max`, `commentaire_entree`, `note_degus`, `commentaire_degus`, `fournisseur_nom`, `fournisseur_infos`, `producteur`, `updated_at`.
+Champs principaux : `id` (UUID), `domaine`, `appellation`, `millesime`, `couleur`, `cru`, `contenance`, `emplacement`, `date_entree`, `date_sortie`, `prix_achat`, `garde_min`, `garde_max`, `commentaire_entree`, `note_degus`, `commentaire_degus`, `fournisseur_nom`, `fournisseur_infos`, `producteur`, `updated_at`.
 
-**Business rules:**
-- `date_sortie` empty → bottle in stock
-- `date_sortie` set → bottle consumed / removed
-- Moving a bottle = update `emplacement` — it is **not** a removal
-- `emplacement` is a validated hierarchy: `Niveau1` or `Niveau1 > Niveau2 > Niveau3`. Each level: letters (including accented), digits, internal spaces, underscore `_`, hyphen `-`; must start with alphanumeric. Separator: ` > ` (space-chevron-space). Validated via the shared `EmplacementValidator` (`lib/shared/emplacement_validator.dart`), used by the Déplacer form (single + batch), bottle edit, bulk-add, and CSV import.
-- Maturity computed at runtime: `millesime + garde_min/max` vs `DateTime.now().year`
-- Maturity levels: `tropJeune` (blue) / `optimal` (green) / `aBoireUrgent` (red) / `sansDonnee` (grey)
-- Within each maturity level, urgency sort = `age - gardeMax` descending (higher = more overdue)
+**Règles métier :**
+- `date_sortie` vide → bouteille en stock
+- `date_sortie` renseignée → bouteille consommée / sortie
+- Déplacer une bouteille = mettre à jour `emplacement` — ce n'est **pas** une sortie
+- `emplacement` est une hiérarchie validée : `Niveau1` ou `Niveau1 > Niveau2 > Niveau3`. Chaque niveau : lettres (accentuées comprises), chiffres, espaces internes, underscore `_`, tiret `-` ; doit commencer par un caractère alphanumérique. Séparateur : ` > ` (espace-chevron-espace). Validé par le `EmplacementValidator` partagé (`lib/shared/emplacement_validator.dart`), utilisé par le formulaire Déplacer (unitaire + lot), l'édition de bouteille, l'ajout en lot et l'import CSV.
+- Maturité calculée à l'exécution : `millesime + garde_min/max` comparé à `DateTime.now().year`
+- Niveaux de maturité : `tropJeune` (bleu) / `optimal` (vert) / `aBoireUrgent` (rouge) / `sansDonnee` (gris)
+- Au sein de chaque niveau de maturité, tri d'urgence = `age - gardeMax` décroissant (plus élevé = plus en retard)
 
-**Field protection rules — critical for edit forms:**
+**Règles de protection des champs — déterminantes pour les formulaires d'édition :**
 
-These fields must **never** be exposed in a generic edit form. They are only writable via dedicated actions:
+Ces champs ne doivent **jamais** apparaître dans un formulaire d'édition générique. Ils ne sont modifiables que par des actions dédiées :
 
-| Field | Protected via |
+| Champ | Protégé par |
 |---|---|
-| `id` | Never editable (primary key) |
-| `updated_at` | Auto-managed by app |
-| `date_sortie` | Only via "Consommer" action |
-| `note_degus` | Only via "Consommer" action |
-| `commentaire_degus` | Only via "Consommer" action |
+| `id` | Jamais modifiable (clé primaire) |
+| `updated_at` | Géré automatiquement par l'application |
+| `date_sortie` | Uniquement via l'action « Consommer » |
+| `note_degus` | Uniquement via l'action « Consommer » |
+| `commentaire_degus` | Uniquement via l'action « Consommer » |
 
-All other fields are editable in the full bottle edit form (V1 feature, not MVP).
+Tous les autres champs sont modifiables dans le formulaire d'édition complète d'une bouteille (fonctionnalité V1, pas MVP).
 
 ---
 
@@ -326,18 +324,18 @@ Accessible depuis le menu `…` → Import/Export, section **"Zone de danger"** 
 
 Choix de placement : l'onglet `…` (Données) gère les *opérations sur les données* (import, export, reset) ; les Paramètres gèrent la *configuration* (chemin, mode, langue). La réinitialisation est sémantiquement une opération sur les données, pas un paramètre.
 
-## MVP development order
+## Ordre de développement du MVP
 
-1. ✅ drift model + `cave_clean.csv` import
-2. ✅ Stock view + filters (couleur multi-sélect, appellation, millésime, recherche texte, layout adaptatif, table desktop triable)
-3. ✅ Maturity integrated into stock view (colonne GARDE colorée + delta, FilterChips maturité multi-sélect, tri urgence secondaire — **pas d'écran séparé "Quoi boire ?"**)
-4. ✅ `bottle-actions`: BottomSheet d'actions rapides sur clic bouteille (Déplacer + Consommer + accès fiche complète)
-5. ✅ Bulk add (formulaire → N bouteilles identiques, répartition multi-emplacement)
-6. ~~Change location~~ → fusionnée dans `bottle-actions` (étape 4)
-7. ✅ Sync mechanism (lock / download / upload) — Mode 2 Google Drive : syncOnStartup, crash recovery, lock tiers lecture seule, releaseIfNeeded à la fermeture, indicateurs AppBar, bascule Mode 1→2 dans Settings
+1. ✅ Modèle drift + import de `cave_clean.csv`
+2. ✅ Vue stock + filtres (couleur multi-sélect, appellation, millésime, recherche texte, layout adaptatif, table desktop triable)
+3. ✅ Maturité intégrée à la vue stock (colonne GARDE colorée + delta, FilterChips maturité multi-sélect, tri urgence secondaire — **pas d'écran séparé "Quoi boire ?"**)
+4. ✅ `bottle-actions` : BottomSheet d'actions rapides sur clic bouteille (Déplacer + Consommer + accès fiche complète)
+5. ✅ Ajout en lot (formulaire → N bouteilles identiques, répartition multi-emplacement)
+6. ~~Changement d'emplacement~~ → fusionné dans `bottle-actions` (étape 4)
+7. ✅ Mécanisme de sync (lock / download / upload) — Mode 2 Google Drive : syncOnStartup, crash recovery, lock tiers lecture seule, releaseIfNeeded à la fermeture, indicateurs AppBar, bascule Mode 1→2 dans Settings
 8. ✅ Settings — implémenté et testé (T-7.1→T-7.9 OK) : chemin cave.db (Mode 1, file picker), couleur/contenance par défaut, listes de référence couleurs/contenances/crus éditables, listes fusionnées avec valeurs DB dans bulk-add
 
-Do not implement V1 or V2 features before the MVP is complete.
+Ne pas implémenter de fonctionnalités V1 ou V2 avant que le MVP soit terminé.
 
 ---
 
@@ -430,7 +428,7 @@ Quand `SyncService` est en état `SyncReadOnly` (lock détenu par un autre appar
 
 ## Android — barre de navigation
 
-Sur Android, l'app utilise **toujours** `_MobileBar` (barre en bas), quel que soit l'orientation. `_DesktopRail` (NavigationRail) est strictement réservé à Windows. Règle dans `adaptive_layout.dart` : `final useRail = isDesktop(context) && !Platform.isAndroid;`. **Ne pas revenir à la détection par largeur seule** : en paysage un téléphone Android dépasse 600 dp, ce qui déclencherait `_DesktopRail` par erreur.
+Sur Android, l'app utilise **toujours** `_MobileBar` (barre en bas), quel que soit l'orientation : on y présume un écran de petite taille. `_DesktopRail` (NavigationRail) est réservé au desktop — Windows et Linux, usage présumé sur un écran de taille confortable — dès que la fenêtre fait au moins 600 px de large (en dessous, `_MobileBar` aussi). Règle dans `lib/shared/adaptive_layout.dart` : `final useRail = isDesktop(context) && !isAndroid;` (`isAndroid = Platform.isAndroid`). **Ne pas revenir à la détection par largeur seule** : en paysage un téléphone Android dépasse 600 dp, ce qui déclencherait `_DesktopRail` par erreur.
 
 `_MobileBar` est organisée en 3 zones : gauche (icônes sync contextuelles Mode 2), centre (Stock + Ajouter), droite (Import + Paramètres). Les icônes Ajouter et Import affichent un badge cadenas orange 11px quand `SyncReadOnly` ; le tap déclenche toujours la snackbar "Indisponible".
 
@@ -440,7 +438,7 @@ En orientation paysage sur mobile, les filtres (couleur, maturité, appellation,
 
 Détection dans `stock_screen.dart` : `Platform.isAndroid && MediaQuery.of(context).orientation == Orientation.landscape`. **Ne pas utiliser `!isDesktop(context)`** : en paysage un téléphone Android a une largeur ≥ 600 dp, ce qui fait retourner `true` à `isDesktop()` et empêche la détection.
 
-## Stock screen — layout filtres/liste
+## Écran Stock — layout filtres/liste
 
 Le `Column` de `stock_screen.dart` utilise **`LayoutBuilder` + `ConstrainedBox(maxHeight: constraints.maxHeight / 2)`** pour la zone filtres, et `Expanded` pour la liste. **Ne jamais revenir à `Flexible(flex:1)` + `Expanded(flex:1)`** : ce pattern partage l'espace 50/50 fixe — quand les filtres prennent moins que la moitié, l'excédent devient une zone blanche en bas de liste plutôt que d'agrandir la liste.
 
@@ -492,7 +490,7 @@ Le verrou n'est **jamais libéré sur les événements de cycle de vie Android**
 
 ---
 
-## V1 features (post-MVP — do not implement before MVP complete)
+## Fonctionnalités V1 (post-MVP — ne pas implémenter avant la fin du MVP)
 
 - ✅ **Édition complète d'une bouteille** : formulaire avec tous les champs non protégés modifiables. Accessible depuis le BottomSheet "Modifier la fiche" via `/bottle-edit/:id`. DropdownMenu filtrable pour couleur/cru/contenance, DatePicker pour date_entree, autocomplétion RawAutocomplete, bouton restore ↩.
 - ✅ **Fiche lecture seule** d'une bouteille : `BottleDetailScreen` via route `/bottle/:id`, même présentation que `BottleEditScreen` (OutlineInputBorder, IgnorePointer), badge maturité coloré, section Consommation masquée si bouteille en stock. Accessible depuis le BottomSheet ("Consulter la fiche") en mode normal ET SyncReadOnly. Fix associé : `garde_min=0` désormais valeur légitime (buvable dès le millésime).
@@ -529,12 +527,12 @@ Le dossier `installer/` (script Inno Setup legacy, distinct de `windows/packagin
 
 ---
 
-## Out of scope (do not implement)
+## Hors périmètre (ne pas implémenter)
 
-- Multi-user or concurrent access management
-- Backend server or remote database
-- Relational normalisation of domains / appellations
-- Visual cave map, drag & drop
-- Advanced oenology fields (robe, nose, palate)
-- Complex ML / AI features
-- iOS (Apple Developer cost)
+- Gestion multi-utilisateur ou des accès concurrents
+- Serveur backend ou base de données distante
+- Normalisation relationnelle des domaines / appellations
+- Plan visuel de la cave, drag & drop
+- Champs d'œnologie avancés (robe, nez, bouche)
+- Fonctionnalités complexes de ML / IA
+- iOS (coût du compte Apple Developer)
