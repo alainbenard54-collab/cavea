@@ -1,5 +1,12 @@
 schema: spec-driven
 
+# skillsScope : enregistre que les skills OpenSpec restent dans le projet (.agents/skills/,
+# reliés depuis .claude/skills/), versionnés avec lui. Écrit par `openspec init --scope
+# project` depuis la 2.4.1. Sans cette ligne, `openspec update` lancé dans un terminal
+# demande s'il faut garder les skills dans le projet ou les installer pour tout le poste
+# (Entrée = garder dans le projet). Ne pas retirer (referentiel-standardise.md §4).
+skillsScope: project
+
 context: |
   Application Flutter de gestion de cave à vin personnelle.
   Un seul codebase compilé pour Windows desktop (cible principale) et Android (mobile).
