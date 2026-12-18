@@ -1,0 +1,7 @@
+# Configuration de `flutter test` / `dart test`.
+
+tags:
+  # Golden tests Alchemist (test/golden/**) : références générées et vérifiées
+  # sur Windows uniquement (écart assumé `golden-windows-local`, voir CLAUDE.md).
+  # Exclus de la CI Linux par `flutter test --exclude-tags=golden`.
+  golden:
