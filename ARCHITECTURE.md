@@ -280,6 +280,8 @@ Un seul widget shell qui adapte la navigation selon la plateforme et la largeur 
 final useRail = isDesktop(context) && !Platform.isAndroid;
 ```
 
+`isDesktop(context)` teste uniquement la largeur de la fenêtre (≥ 600, constante `kDesktopBreakpoint`), jamais la plateforme : c'est `!Platform.isAndroid` qui exclut Android.
+
 **Android utilise toujours `_MobileBar`**, quel que soit l'orientation. En paysage Android la largeur dépasse 600 dp, mais `NavigationRail` ne tient pas en hauteur avec le clavier ouvert. La détection par `Platform.isAndroid` est donc préférable à la détection par largeur seule.
 
 Les vues elles-mêmes sont les mêmes — seule la navigation change.
