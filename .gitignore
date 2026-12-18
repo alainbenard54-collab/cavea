@@ -11,6 +11,7 @@ android/.kotlin/
 .env
 .env.*
 *.env
+!.env.example
 dart-defines.json
 
 # Python
@@ -27,14 +28,22 @@ venv/
 # Packaging Windows (binaires générés localement)
 windows/packaging/output/
 
-# OS
+# OS / éditeurs
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+*.iml
+*.swp
 
 # Artefacts de diff générés par un golden test en échec (Alchemist)
 test/golden/**/failures/
 
 .local/
+
+# Claude Code : seul settings.local.json est local, .claude/ est versionné
+.claude/settings.local.json
+.claude/hooks/__pycache__/
 
 # Fichiers exemple et préparation des données exportées et scripts python de préparation
 cave_clean.csv
