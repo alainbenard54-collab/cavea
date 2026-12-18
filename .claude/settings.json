@@ -1,9 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Read(*)",
-      "Write(*)",
-      "Edit(*)",
+      "Edit(/**)",
       "Grep",
       "Glob",
       "Bash(grep:*)",
@@ -32,7 +30,18 @@
       "Bash(git log:*)",
       "Bash(gh issue view:*)",
       "WebFetch(domain:*)",
-      "Skill(*)"
+      "Skill(*)",
+      "Bash(cd *)",
+      "Bash(openspec *)",
+      "Bash(npm view *)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs"
+    ],
+    "ask": [
+      "Bash(openspec init)",
+      "Bash(openspec init *)",
+      "Bash(openspec update)",
+      "Bash(openspec update *)"
     ],
     "deny": [
     ]
@@ -44,8 +53,56 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(git commit*)",
-            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"Rappel gate /code-review : ce commit touche-t-il du comportement ou une surface sensible (logique métier, schéma de données, appel externe, auth/sécurité) ? Si oui, /code-review doit être lancé manuellement avant de continuer. Dispense possible pour typo/doc/formatage/renommage sans impact comportemental.\"}}'"
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/code-review-gate.py\"; [ -f \"$f\" ] && python3 -B \"$f\" || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/method-guard.py\"; [ -f \"$f\" ] && python3 -B \"$f\" || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/method-guard.py\"; [ -f \"$f\" ] && python3 -B \"$f\" || true"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/memoire-claude.sh\"; [ -f \"$f\" ] && bash \"$f\" restauration || true",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/method-guard.py\"; [ -f \"$f\" ] && python3 -B \"$f\" --rappel-checkup || true",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/memoire-claude.sh\"; [ -f \"$f\" ] && bash \"$f\" sauvegarde || true",
+            "timeout": 30
           }
         ]
       }
