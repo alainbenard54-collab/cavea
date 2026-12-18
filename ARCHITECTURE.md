@@ -370,7 +370,7 @@ URL des CSV exemple configurées via `dart-defines.json` (constantes compile-tim
 
 Fichiers sources dans le repo : `docs/sample/cavea_sample_fr.csv` et `docs/sample/cavea_sample_en.csv` — publiés automatiquement via GitHub Pages.
 
-**Logique d'affichage** : `SampleDataService.isConfigured` (bool statique) est `true` si au moins une URL est non-vide. Si `false`, le bouton "Données exemple" est absent (remplacé par le seul bouton "Importer mes données").
+**Logique d'affichage** : `SampleDataService.isConfigured` (bool statique) est `true` si au moins une URL est non-vide. Si `false`, le bouton "Données exemple" est absent (remplacé par le seul bouton "Importer mes données"). En lecture seule (SyncReadOnly), aucun des deux boutons n'est affiché : l'écran de cave vide ne montre que son message (import interdit, voir spec `import-csv`).
 
 **Import** : `SampleDataService.importSampleData(languageCode)` — HTTP GET → `parseCsv()` (sans `columnMap`, les en-têtes sont les noms internes) → `ImportService.run()` sans overwrite.
 
@@ -378,7 +378,7 @@ Fichiers sources dans le repo : `docs/sample/cavea_sample_fr.csv` et `docs/sampl
 
 ## Réinitialisation de la base
 
-Accessible depuis l'onglet `…` (Import/Export), section "Zone de danger" en bas. Masquée en mode lecture seule. Dialogue de confirmation avant exécution.
+Accessible depuis l'onglet Données (index 4), section "Zone de danger" en bas. Masquée en mode lecture seule. Dialogue de confirmation avant exécution.
 
 **Implémentation** : `BouteilleDao.deleteAll()` → `_db.delete(_db.bouteilles).go()`. Après suppression, les streams drift (stock, historique, emplacements) se mettent à jour automatiquement → `_EmptyState` réapparaît sans navigation supplémentaire.
 

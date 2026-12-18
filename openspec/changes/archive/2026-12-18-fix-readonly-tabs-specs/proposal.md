@@ -26,6 +26,16 @@ specs qui décrivent un comportement faux ou daté :
   bloqués = Ajouter seul).
 - `ARCHITECTURE.md`, section « Responsive layout » : définition de `isDesktop(context)`
   (largeur de fenêtre ≥ 600, aucun test de plateforme).
+- Complément décidé après un premier test de suffisance (2026-12-18), qui a montré que
+  l'interdiction d'importer en lecture seule n'était décrite que pour l'onglet Données :
+  - `stock-view`, exigence « Affichage de la liste des bouteilles en stock » : scénario
+    « Base vide en lecture seule » (aucun bouton d'import ni de données exemple) ;
+  - `import-csv` : nouvelle exigence « Import interdit en lecture seule », couvrant tous
+    les chemins d'import (onglet Données, cave vide, données exemple) ;
+  - deltas Historique et Emplacements : la réinitialisation de la base est **masquée** (et
+    non « désactivée ») en lecture seule, comme dans le code et `ARCHITECTURE.md` ;
+  - `ARCHITECTURE.md` : condition de lecture seule dans « Données exemple », onglet
+    « Données » nommé dans « Réinitialisation de la base » (au lieu de « `…` (Import/Export) »).
 - Aucun changement de code : `lib/shared/adaptive_layout.dart:88` contient déjà
   `_writeOnlyIndices = {1}`.
 
@@ -55,10 +65,13 @@ Aucune.
   onglets bloqués en lecture seule et la barre de navigation (Windows, Linux, Android).
 - `location-tree-view` : mêmes corrections pour l'onglet Emplacements et le maintien de
   la barre de navigation visible dans l'arbre.
+- `stock-view` : l'écran de cave vide n'offre aucun bouton d'import en lecture seule.
+- `import-csv` : ajout de l'exigence « Import interdit en lecture seule ».
 
 ## Impact
 
-- `openspec/specs/consumption-history/spec.md`, `openspec/specs/location-tree-view/spec.md`
-  (via les deltas à l'archivage).
-- `ARCHITECTURE.md` (une phrase de définition).
+- `openspec/specs/consumption-history/spec.md`, `location-tree-view/spec.md`,
+  `stock-view/spec.md`, `import-csv/spec.md` (via les deltas à l'archivage).
+- `ARCHITECTURE.md` (définition de `isDesktop()`, sections « Données exemple » et
+  « Réinitialisation de la base »).
 - Code, dépendances, CI : aucun impact.

@@ -21,4 +21,4 @@ navigation, et l'import CSV reste interdit (voir `csv-export`).
 
 #### Scenario: Onglet accessible en lecture seule
 - **WHEN** l'app est en SyncReadOnly
-- **THEN** l'onglet Historique reste accessible (consultation possible, actions d'écriture désactivées), seul l'onglet Ajouter est indisponible dans la navigation, et aucun import CSV n'est possible : l'onglet Données reste ouvert pour l'export, mais son import CSV et la réinitialisation de la base sont désactivés
+- **THEN** l'onglet Historique reste accessible (consultation possible, actions d'écriture désactivées), seul l'onglet Ajouter est indisponible dans la navigation, et aucun import CSV n'est possible : l'onglet Données reste ouvert pour l'export, mais sa section Import affiche seulement un message de verrou et la réinitialisation de la base y est masquée
