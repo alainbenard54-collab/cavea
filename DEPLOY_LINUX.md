@@ -20,8 +20,11 @@ Guide destiné aux utilisateurs finaux souhaitant installer et configurer Cavea 
 Le paquet .deb installe Cavea et ses dépendances automatiquement.
 
 ```bash
-sudo apt install ./cavea_0.1.0_amd64.deb
+sudo apt install ./cavea_X.Y.Z_amd64.deb
 ```
+
+Remplacez `X.Y.Z` par la version téléchargée depuis la page des releases (exemple :
+`cavea_1.3.1_amd64.deb`).
 
 L'application apparaît ensuite dans le menu Applications.
 
