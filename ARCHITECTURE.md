@@ -275,8 +275,8 @@ Un seul widget shell qui adapte la navigation selon la plateforme et la largeur 
 
 ```dart
 // Android (toujours)   → _MobileBar (barre en bas, 3 zones)
-// Windows ≥ 600px      → _DesktopRail (NavigationRail côté gauche)
-// Windows < 600px      → _MobileBar
+// Windows, Linux ≥ 600px → _DesktopRail (NavigationRail côté gauche)
+// Windows, Linux < 600px → _MobileBar
 final useRail = isDesktop(context) && !Platform.isAndroid;
 ```
 
