@@ -18,3 +18,11 @@
 
 - Archivage par le skill `openspec-archive-change`, en 5 temps tracés en fin de ce fichier (validation des specs, alignement PRD/ARCHITECTURE/specs/code, tests réellement exécutés + `method-guard.py --verifier`, test de suffisance des specs par un agent frais sans accès au code, confirmation explicite).
 - Le test de suffisance est ici le cœur du change : l'agent frais, ne lisant que `stock-view`, `linux-platform` et `ARCHITECTURE.md`, doit déduire la règle « Android toujours barre du bas ; desktop barre latérale dès 600 px ».
+
+## Vérification avant archivage (2026-12-18)
+
+1. `openspec validate --specs` après synchronisation du delta dans `openspec/specs/stock-view/spec.md` : 38 specs valides, 0 échec ; bloc « Layout adaptatif » identique au delta.
+2. Alignement PRD / ARCHITECTURE / specs / code : code conforme sans modification (`lib/shared/adaptive_layout.dart:208-209`) ; `ARCHITECTURE.md` cite Linux ; `PRD.md` ne traite pas de la barre de navigation.
+3. Tests réellement exécutés : `flutter analyze` 0 issue ; `flutter test --exclude-tags=golden` 149/149 ; `method-guard.py --verifier` : aucun point protégé manquant.
+4. Test de suffisance par un agent frais (accès limité à `openspec/specs/`, `PRD.md`, `ARCHITECTURE.md`) : règle retrouvée pour les 7 cas posés (Windows/Linux larges et étroits, Android portrait, paysage 850 dp, tablette 1000 dp) ; risque d'une détection « par largeur seule » jugé faible. Constats annexes, hors périmètre de ce change : `isDesktop()` non défini dans `ARCHITECTURE.md` ; mentions « (Windows) / (Android) » datées dans `consumption-history` et `location-tree-view` ; `_writeOnlyIndices` divergent dans ces deux specs (`{1, 4}`, `{1, 3}`) alors que code, ARCHITECTURE et `csv-export` donnent `{1}`.
+5. Confirmation explicite donnée à l'utilisateur à l'archivage.
