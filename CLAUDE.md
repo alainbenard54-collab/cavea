@@ -19,7 +19,7 @@ conserver : une session qui a perdu sa mémoire la lit pour savoir quelle métho
 s'applique) :
 - Référentiel : `/mnt/d/ia/claude/claude-project-standards` — dépôt
   `https://github.com/alainbenard54-collab/claude-project-standards`
-- Version à laquelle ce projet est conforme : `2026-12-17-3` (évolutions postérieures :
+- Version à laquelle ce projet est conforme : `2026-12-18` (évolutions postérieures :
   `livrables/journal-des-evolutions.md` du référentiel)
 - Dernière vérification complète (`/checkup`) : `2026-12-18` (version `2026-12-17-3`)
 
@@ -63,13 +63,24 @@ entre accents graves, sa justification (obligatoire) et la date d'accord.
 - **Langue** : français pour tout ce qui s'adresse à un humain (documentation, commits,
   UI), anglais pour les identifiants de code (variables, fonctions, noms de fichiers).
 - **Commits** : l'utilisateur est toujours l'auteur principal. Claude n'apparaît qu'en
-  `Co-Authored-By: Claude <noreply@anthropic.com>`. Ne jamais modifier `user.name` /
-  `user.email` git, ne jamais utiliser `--author`. Claude peut committer en autonomie
-  quand c'est nécessaire ou explicitement demandé. Message de commit au format
-  Conventional Commits (`feat:`/`fix:`/`refactor:`/`test:`/`chore:`/`docs:`/`ci:`).
-  Commits atomiques : un changement logique complet par commit, tests inclus dans le
-  même commit que le code qu'ils couvrent. Identité git : adresse masquée fournie par
-  GitHub (forge publique), réglée par l'utilisateur.
+  co-auteur, par une seule ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+  où `Opus 5.5` est remplacé par le nom du modèle en cours : celle que propose Claude
+  Code, ou à défaut la même forme avec le nom du modèle qu'il est. Ne jamais modifier
+  `user.name` / `user.email` git, ne jamais utiliser `--author`. Claude peut committer
+  en autonomie quand c'est nécessaire ou explicitement demandé. Message au format
+  Conventional Commits, `type(portée): description` : portée facultative ; type parmi
+  `feat`/`fix`/`refactor`/`test`/`chore`/`docs`/`ci`/`perf`/`build` (dépendances,
+  outils de construction)/`revert` ; description en français, verbe à l'infinitif
+  (ex. `docs(installation): corriger le lien de téléchargement`) ; première ligne de 72
+  caractères au plus, sans point final ; corps facultatif, après une ligne vide, qui
+  explique pourquoi. Le format CSV d'import/export, publié sur `cavea.abapps.fr`, est
+  utilisé par d'autres (les fichiers des utilisateurs) : un commit qui casse cet usage
+  le signale par `!` après le type ou la portée (ex. `feat(csv)!: renommer la colonne
+  emplacement`) ou par une ligne `BREAKING CHANGE: <ce qui casse>` en fin de message.
+  Les anciens commits ne sont pas réécrits. Commits atomiques : un changement logique
+  complet par commit, tests inclus dans le même commit que le code qu'ils couvrent.
+  Identité git : adresse masquée fournie par GitHub (forge publique), réglée par
+  l'utilisateur.
 - **Push** : toujours demander une validation explicite avant tout push, sans exception
   — jamais d'autonomie sur le push, même après des tests validés.
 - **Stratégie de branche** : travail direct sur la branche principale (usage solo, pas de
