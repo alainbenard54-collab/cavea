@@ -59,8 +59,8 @@ To update, simply download and run the new installer — it replaces the existin
 
 ### 📋 Changements depuis v0.1.0 / Changes since v0.1.0
 
-Voir [CHANGELOG](../../blob/master/CHANGELOG.md) pour le détail complet.
-See [CHANGELOG](../../blob/master/CHANGELOG.md) for full details.
+Voir les [notes de chaque version](https://github.com/alainbenard54-collab/cavea/releases) pour le détail complet.
+See the [release notes of each version](https://github.com/alainbenard54-collab/cavea/releases) for full details.
 
 Principales nouveautés V1 / Main V1 features:
 - Fiche complète éditable par bouteille / Full editable bottle detail screen

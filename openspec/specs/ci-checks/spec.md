@@ -1,6 +1,6 @@
 ## Purpose
 
-Garantit que `flutter analyze` et `flutter test` sont exécutés automatiquement sur GitHub Actions à chaque push et pull request vers `master`, sans dépendre d'une exécution manuelle par le mainteneur.
+Garantit que `flutter analyze` et `flutter test` sont exécutés automatiquement sur GitHub Actions à chaque push et pull request vers `main`, sans dépendre d'une exécution manuelle par le mainteneur.
 
 ## Requirements
 

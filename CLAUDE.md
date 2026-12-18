@@ -73,7 +73,7 @@ entre accents graves, sa justification (obligatoire) et la date d'accord.
 - **Push** : toujours demander une validation explicite avant tout push, sans exception
   — jamais d'autonomie sur le push, même après des tests validés.
 - **Stratégie de branche** : travail direct sur la branche principale (usage solo, pas de
-  branches) : `master` pour l'instant, passage à `main` prévu par un change OpenSpec.
+  branches) : `main`.
   Dès que `git log` révèle plusieurs auteurs de commits distincts, **le signaler
   explicitement** et proposer de définir des règles de collaboration (branches de
   feature, PR, revue avant merge) — ne pas attendre qu'on le demande.

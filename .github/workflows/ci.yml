@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Vérifie analyze + test sur chaque push et pull request vers master
+# Vérifie analyze + test sur chaque push et pull request vers main
 # Check informatif : n'empêche pas un push ou un merge en cas d'échec
 
 name: CI
@@ -7,10 +7,10 @@ name: CI
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
     branches:
-      - master
+      - main
 
 jobs:
   analyze-test:
