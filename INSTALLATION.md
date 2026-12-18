@@ -19,7 +19,17 @@ machine Ubuntu pour le build Linux.
 
 ## Prérequis
 
-- Flutter 3.44.9 (Dart 3.12.2) — même version que la CI (`.github/workflows/`).
+- Flutter **3.44.9** (Dart 3.12.2) : exactement la version de la CI
+  (`.github/workflows/`). Installation sous Windows par
+  `git clone -b 3.44.9 https://github.com/flutter/flutter.git C:\src\flutter`, puis
+  `C:\src\flutter\bin` dans le PATH. **Ne jamais lancer `flutter channel` ni
+  `flutter upgrade`** : ils changeraient la version, qui doit rester alignée sur la CI et
+  `pubspec.lock`. Un changement de version passe par un change OpenSpec qui met aussi la
+  CI à jour.
+- Windows : **mode développeur** activé (Paramètres → Système → Espace développeurs ;
+  nécessaire aux liens symboliques des plugins Flutter).
+- Windows : Visual Studio avec la charge de travail « Développement Desktop en C++ »
+  (requise par `flutter build windows`).
 - Windows : Inno Setup 6 (`iscc`).
 - Linux : `libsecret-1-dev` (dépendance de build déclarée dans `linux/CMakeLists.txt`).
 
